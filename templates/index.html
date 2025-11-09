@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="glass">
+  <h2>📝 Prince's To-Do List</h2>
+
+  <form action="{{ url_for('add') }}" method="POST">
+    <input type="text" name="content" placeholder="Enter task..." required>
+    <select name="priority">
+      <option>Low</option>
+      <option>Medium</option>
+      <option>High</option>
+    </select>
+    <input type="date" name="due_date">
+    <button type="submit">Add</button>
+  </form>
+
+  <form method="GET" action="/" style="margin-top:10px;">
+    <input type="text" name="search" placeholder="Search task..." value="{{ search_query }}">
+    <select name="filter">
+      <option value="all" {% if filter_status == 'all' %}selected{% endif %}>All</option>
+      <option value="completed" {% if filter_status == 'completed' %}selected{% endif %}>Completed</option>
+      <option value="incomplete" {% if filter_status == 'incomplete' %}selected{% endif %}>Incomplete</option>
+    </select>
+    <button type="submit">Filter</button>
+  </form>
+
+  {% for task in tasks %}
+  <div class="task {% if task.completed %}completed{% endif %}">
+    <div>
+      <b>{{ task.content }}</b> | <i>{{ task.priority }}</i> | Due: {{ task.due_date or "N/A" }}
+    </div>
+    <div>
+      <a href="{{ url_for('complete', id=task.id) }}">✔️</a>
+      <a href="{{ url_for('delete', id=task.id) }}">🗑️</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
